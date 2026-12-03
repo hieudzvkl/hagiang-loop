@@ -1,8 +1,68 @@
 // Tự động tạo bởi scan_media.py — CHỈ CHỦ NHÓM QUẢN LÝ ẢNH & NHẠC
 window.LOCAL_MUSIC_FILES = [
   {
-    "title": "YTSave.to YouTube Media un7HN6rPDdM TUYỂN TẬP NHỮNG BÀI RAP CỦA ĐEN VÂU PLAYLIST ĐEN VÂU 008 128k (1)",
-    "file": "music/YTSave.to_YouTube_Media_un7HN6rPDdM_TUY%E1%BB%82N-T%E1%BA%ACP-NH%E1%BB%AENG-B%C3%80I-RAP-C%E1%BB%A6A-%C4%90EN-V%C3%82U-PLAYLIST-%C4%90EN-V%C3%82U_008_128k%20%281%29.m4a"
+    "title": "Dưới Hiên Nhà Prod by Retro Hills 008 256k",
+    "file": "music/D%C6%B0%E1%BB%9Bi-Hi%C3%AAn-Nh%C3%A0-Prod-by-Retro-Hills_008_256k.m4a"
+  },
+  {
+    "title": "Lãng đãng M V 010 256k",
+    "file": "music/L%C3%A3ng-%C4%91%C3%A3ng-M-V_010_256k.m4a"
+  },
+  {
+    "title": "Lộn Xộn 1 3 Đen Vâu Phụ đề 008 128k",
+    "file": "music/L%E1%BB%99n-X%E1%BB%99n-1-3-%C4%90en-V%C3%A2u-Ph%E1%BB%A5-%C4%91%E1%BB%81_008_128k.m4a"
+  },
+  {
+    "title": "Mưa Trên Những Mái Tôn ft Kaang Prod By Maxbenderz Official Audio w lyrics 008 256k",
+    "file": "music/M%C6%B0a-Tr%C3%AAn-Nh%E1%BB%AFng-M%C3%A1i-T%C3%B4n-ft-Kaang-Prod-By-Maxbenderz-Official-Audio-w-lyrics_008_256k.m4a"
+  },
+  {
+    "title": "Ngày Lang Thang Solo Version 008 256k",
+    "file": "music/Ng%C3%A0y-Lang-Thang-Solo-Version_008_256k.m4a"
+  },
+  {
+    "title": "Trời hôm nay nhiều mây cực 008 256k",
+    "file": "music/Tr%E1%BB%9Di-h%C3%B4m-nay-nhi%E1%BB%81u-m%C3%A2y-c%E1%BB%B1c_008_256k.m4a"
+  },
+  {
+    "title": "Đen Cô Gái Bàn Bên ft Lynk Lee w lyrics 008 256k",
+    "file": "music/%C4%90en-C%C3%B4-G%C3%A1i-B%C3%A0n-B%C3%AAn-ft-Lynk-Lee-w-lyrics_008_256k.m4a"
+  },
+  {
+    "title": "Đen ft MIN Bài Này Chill Phết M V 010 256k",
+    "file": "music/%C4%90en-ft-MIN-B%C3%A0i-N%C3%A0y-Chill-Ph%E1%BA%BFt-M-V_010_256k.m4a"
+  },
+  {
+    "title": "Đen hai triệu năm ft Biên m v 008 256k",
+    "file": "music/%C4%90en-hai-tri%E1%BB%87u-n%C4%83m-ft-Bi%C3%AAn-m-v_008_256k.m4a"
+  },
+  {
+    "title": "Đen Mơ ft Hậu Vi Prod River Beats M V 008 256k",
+    "file": "music/%C4%90en-M%C6%A1-ft-H%E1%BA%ADu-Vi-Prod-River-Beats-M-V_008_256k.m4a"
+  },
+  {
+    "title": "Đen một triệu like ft Thành Đồng M V 008 256k",
+    "file": "music/%C4%90en-m%E1%BB%99t-tri%E1%BB%87u-like-ft-Th%C3%A0nh-%C4%90%E1%BB%93ng-M-V_008_256k.m4a"
+  },
+  {
+    "title": "Đen Ngày Khác Lạ ft Giang Pham Triple D M V 008 256k",
+    "file": "music/%C4%90en-Ng%C3%A0y-Kh%C3%A1c-L%E1%BA%A1-ft-Giang-Pham-Triple-D-M-V_008_256k.m4a"
+  },
+  {
+    "title": "Đen Ta Cứ Đi Cùng Nhau ft Linh Cáo Prod by i Tễu M V 008 256k",
+    "file": "music/%C4%90en-Ta-C%E1%BB%A9-%C4%90i-C%C3%B9ng-Nhau-ft-Linh-C%C3%A1o-Prod-by-i-T%E1%BB%85u-M-V_008_256k.m4a"
+  },
+  {
+    "title": "ĐEN x LING CHẠM 007 256k",
+    "file": "music/%C4%90EN-x-LING-CH%E1%BA%A0M_007_256k.m4a"
+  },
+  {
+    "title": "Đi Theo Bóng Mặt Trời ft Tăng Ngân Hà Maius Philharmonic 008 256k",
+    "file": "music/%C4%90i-Theo-B%C3%B3ng-M%E1%BA%B7t-Tr%E1%BB%9Di-ft-T%C4%83ng-Ng%C3%A2n-H%C3%A0-Maius-Philharmonic_008_256k.m4a"
+  },
+  {
+    "title": "Đưa nhau đi trốn Đen ft Linh Cáo 007 128k",
+    "file": "music/%C4%90%C6%B0a-nhau-%C4%91i-tr%E1%BB%91n-%C4%90en-ft-Linh-C%C3%A1o_007_128k.m4a"
   }
 ];
 
