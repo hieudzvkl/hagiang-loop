@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hà Giang Loop for Dummy (3N2Đ trip)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-500/30">
+
+
+
+  <!-- TOP FLOATING NAVIGATION DOCK -->
+  <header class="fixed top-2.5 sm:top-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-16px)] sm:w-[calc(100%-24px)] max-w-5xl pointer-events-none">
+    <div class="glass-panel rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-center justify-between gap-2 pointer-events-auto">
+      <!-- Brand (compact icon on <640px so 4 tabs + controls never overflow) -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/15 border border-blue-500/30 flex items-center justify-center text-blue-500 shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+            <line x1="9" y1="3" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="21" />
+          </svg>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 min-w-0">
+          <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-main truncate">Hà Giang Loop for Dummy</h1>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full surface-soft tabular text-[10px] text-sub font-medium shrink-0">(3N2Đ trip)</span>
+        </div>
+      </div>
+
+      <!-- Main Tabs + Music / Theme Controls -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <nav class="flex items-center gap-0.5 sm:gap-1 surface-soft p-0.5 sm:p-1 rounded-xl">
+          <button id="tabBtnMap" type="button" onclick="switchMainTab('map')" class="px-2 sm:px-3 py-1.5 rounded-lg text-[10.5px] sm:text-xs font-semibold transition flex items-center gap-1 sm:gap-1.5 pill-active">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Bản đồ</span>
+          </button>
+          <button id="tabBtnGear" type="button" onclick="switchMainTab('gear')" class="px-2 sm:px-3 py-1.5 rounded-lg text-[10.5px] sm:text-xs font-semibold transition flex items-center gap-1 sm:gap-1.5 pill-idle">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="hidden sm:inline">Đồ mang</span>
+            <span class="sm:hidden">Đồ</span>
+          </button>
+          <button id="tabBtnSplit" type="button" onclick="switchMainTab('split')" class="px-2 sm:px-3 py-1.5 rounded-lg text-[10.5px] sm:text-xs font-semibold transition flex items-center gap-1 sm:gap-1.5 pill-idle">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span class="hidden sm:inline">Chia tiền</span>
+            <span class="sm:hidden">Tiền</span>
+          </button>
+          <button id="tabBtnGuide" type="button" onclick="switchMainTab('guide')" class="px-2 sm:px-3 py-1.5 rounded-lg text-[10.5px] sm:text-xs font-semibold transition flex items-center gap-1 sm:gap-1.5 pill-idle">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span class="hidden sm:inline">Cẩm nang</span>
+            <span class="sm:hidden">Sổ tay</span>
+          </button>
+        </nav>
+
+
+
+        <!-- Background Music Player Toggle -->
+        <button id="musicToggleBtn" type="button" onclick="toggleMusicPopover()" class="relative h-8 sm:h-9 px-2.5 rounded-xl surface-soft surface-soft-hover flex items-center gap-1.5 text-sub hover:text-main transition shrink-0" title="Nghe / Tắt nhạc nền">
+          <div id="musicHeaderEq" class="flex items-end gap-[2px] h-3.5 eq-paused">
+            <span class="eq-bar w-[2.5px] h-full rounded-full bg-blue-500"></span>
+            <span class="eq-bar w-[2.5px] h-full rounded-full bg-cyan-400"></span>
+            <span class="eq-bar w-[2.5px] h-full rounded-full bg-blue-400"></span>
+          </div>
+          <span id="musicHeaderLabel" class="hidden lg:inline text-[11px] font-semibold max-w-[92px] truncate">Nhạc</span>
+          <span id="musicTrackCountBadge" class="hidden absolute -top-1 -right-1 px-1 min-w-[16px] h-4 rounded-full bg-blue-600 text-white text-[9px] font-bold flex items-center justify-center tabular">0</span>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="btnThemeToggle" type="button" onclick="toggleTheme()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl surface-soft flex items-center justify-center text-sub hover:text-main transition shrink-0" title="Đổi giao diện Sáng / Tối">
+          <svg id="themeIconSun" class="w-4 h-4 hidden text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FLOATING BACKGROUND MUSIC PLAYER POPOVER (LISTEN-ONLY) -->
+  <div id="musicPopover" class="music-popover hidden-pop fixed top-16 sm:top-[72px] right-2.5 sm:right-4 z-50 w-[calc(100vw-20px)] max-w-[340px] glass-panel rounded-2xl p-4 space-y-3.5">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </span>
+        <div class="truncate">
+          <div id="musicNowTitle" class="text-xs font-extrabold text-main truncate">Chưa có bài nhạc nền</div>
+          <div id="musicNowSub" class="text-[10px] text-dim truncate">Chưa có bài nhạc trong music/</div>
+        </div>
+      </div>
+      <button type="button" onclick="toggleMusicPopover(false)" class="p-1.5 rounded-lg surface-soft surface-soft-hover text-dim hover:text-main shrink-0" title="Đóng">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Seek Bar -->
+    <div class="space-y-1">
+      <input id="musicSeekSlider" type="range" min="0" max="100" value="0" oninput="seekMusic(this.value)" class="w-full cursor-pointer" />
+      <div class="flex items-center justify-between tabular text-[10px] text-dim">
+        <span id="musicCurTime">0:00</span>
+        <span id="musicDurTime">0:00</span>
+      </div>
+    </div>
+
+    <!-- Playback Controls + Mute + Volume -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="playPrevTrack()" class="w-8 h-8 rounded-xl surface-soft surface-soft-hover flex items-center justify-center text-main transition" title="Bài trước">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2.5" height="16"/></svg>
+        </button>
+        <button type="button" onclick="toggleMusicPlay()" class="w-9 h-9 rounded-xl bg-sky-500 hover:bg-sky-400 flex items-center justify-center text-slate-950 shadow transition" title="Phát / Tạm dừng">
+          <svg id="musicPlayIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <button type="button" onclick="playNextTrack(true)" class="w-8 h-8 rounded-xl surface-soft surface-soft-hover flex items-center justify-center text-main transition" title="Bài tiếp theo">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16.5" y="4" width="2.5" height="16"/></svg>
+        </button>
+        <button id="musicLoopBtn" type="button" onclick="toggleLoopMode()" class="w-8 h-8 rounded-xl surface-soft surface-soft-hover flex items-center justify-center text-xs font-bold text-sky-400 transition" title="Phát tuần tự">∞</button>
+      </div>
+      <div class="flex items-center gap-1.5 w-28">
+        <button id="musicMuteBtn" type="button" onclick="toggleMusicMute()" class="w-7 h-7 rounded-lg surface-soft text-sub hover:text-main flex items-center justify-center transition shrink-0" title="Tắt tiếng">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+        <input type="range" min="0" max="1" step="0.05" value="0.65" oninput="setMusicVolume(this.value)" class="w-full cursor-pointer" title="Âm lượng" />
+      </div>
+    </div>
+
+    <!-- Playlist -->
+    <div class="space-y-1.5 pt-1 border-t border-theme">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-dim">Danh sách nhạc nền (Tự chuyển bài)</div>
+      <div id="musicPlaylistItems" class="max-h-52 overflow-y-auto custom-scroll space-y-1.5 pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: FULL-BLEED INTERACTIVE 3D-ENHANCED MAP + SIDEBAR + DRAWER     -->
+  <!-- ===================================================================== -->
+  <main id="viewMap" class="relative w-screen h-[100dvh] overflow-hidden">
+    <svg id="mapSvg" class="w-full h-full block" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="peakShadingDark" cx="42%" cy="38%" r="58%">
+          <stop offset="0%" stop-color="#3b4758" stop-opacity="0.52" />
+          <stop offset="55%" stop-color="#242c38" stop-opacity="0.24" />
+          <stop offset="100%" stop-color="#171d26" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="peakShadingLight" cx="42%" cy="38%" r="58%">
+          <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0.65" />
+          <stop offset="55%" stop-color="#dce4ec" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="#eef2f6" stop-opacity="0" />
+        </radialGradient>
+        <pattern id="karstHatchDark" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <line x1="0" y1="0" x2="0" y2="14" stroke="rgba(148,163,184,0.07)" stroke-width="1" />
+        </pattern>
+        <pattern id="karstHatchLight" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <line x1="0" y1="0" x2="0" y2="14" stroke="rgba(71,85,105,0.085)" stroke-width="1" />
+        </pattern>
+        <pattern id="forestDotsDark" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1.2" fill="rgba(34,197,94,0.16)" />
+          <circle cx="9" cy="8" r="1.0" fill="rgba(16,185,129,0.14)" />
+        </pattern>
+        <pattern id="forestDotsLight" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1.2" fill="rgba(22,163,74,0.22)" />
+          <circle cx="9" cy="8" r="1.0" fill="rgba(5,150,105,0.18)" />
+        </pattern>
+        <filter id="softPinShadow" x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.48" />
+        </filter>
+        <filter id="landmarkShadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="2.2" dy="4.2" stdDeviation="2.4" flood-color="#000000" flood-opacity="0.46" />
+        </filter>
+        <filter id="isoShadow" x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="1.8" dy="2.8" stdDeviation="1.4" flood-color="#000000" flood-opacity="0.32" />
+        </filter>
+        <filter id="routeGlow" x="-15%" y="-15%" width="130%" height="130%">
+          <feGaussianBlur stdDeviation="2.6" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <!-- Sunken / Recessed Lake & River Basin Depth Gradients -->
+        <radialGradient id="lakeDepthDark" cx="46%" cy="46%" r="58%">
+          <stop offset="0%" stop-color="#051724" />
+          <stop offset="55%" stop-color="#0b314a" />
+          <stop offset="85%" stop-color="#135478" />
+          <stop offset="100%" stop-color="#1e7299" />
+        </radialGradient>
+        <radialGradient id="lakeDepthLight" cx="46%" cy="46%" r="58%">
+          <stop offset="0%" stop-color="#0369a1" />
+          <stop offset="52%" stop-color="#0ea5e9" />
+          <stop offset="84%" stop-color="#38bdf8" />
+          <stop offset="100%" stop-color="#7dd3fc" />
+        </radialGradient>
+        <radialGradient id="lakeDepthSat" cx="46%" cy="46%" r="58%">
+          <stop offset="0%" stop-color="#071e26" />
+          <stop offset="55%" stop-color="#0f3d4a" />
+          <stop offset="86%" stop-color="#185d6e" />
+          <stop offset="100%" stop-color="#287c8c" />
+        </radialGradient>
+        <linearGradient id="riverGradDark" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0c3c5c" />
+          <stop offset="50%" stop-color="#135d87" />
+          <stop offset="100%" stop-color="#0d4466" />
+        </linearGradient>
+        <linearGradient id="riverGradLight" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0284c7" />
+          <stop offset="50%" stop-color="#38bdf8" />
+          <stop offset="100%" stop-color="#0369a1" />
+        </linearGradient>
+        <linearGradient id="riverGradNQDark" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0b4f4a" />
+          <stop offset="50%" stop-color="#147a73" />
+          <stop offset="100%" stop-color="#0d5c57" />
+        </linearGradient>
+        <linearGradient id="riverGradNQLight" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0d9488" />
+          <stop offset="50%" stop-color="#2dd4bf" />
+          <stop offset="100%" stop-color="#0f766e" />
+        </linearGradient>
+        <!-- Inner Recessed Basin Shadow Filter (makes water sit sunken below land) -->
+        <filter id="sunkenWater" x="-15%" y="-15%" width="130%" height="130%">
+          <feComponentTransfer in="SourceAlpha">
+            <feFuncA type="table" tableValues="1 0" />
+          </feComponentTransfer>
+          <feGaussianBlur stdDeviation="3.2" />
+          <feOffset dx="2.4" dy="2.8" result="offsetblur" />
+          <feFlood flood-color="#020810" flood-opacity="0.68" result="color" />
+          <feComposite in2="offsetblur" operator="in" />
+          <feComposite in2="SourceAlpha" operator="in" />
+          <feMerge>
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode />
+          </feMerge>
+        </filter>
+      </defs>
+      <rect id="mapBaseRect" x="-2500" y="-2500" width="7000" height="7000" fill="#171d26" />
+      <g id="worldLayer">
+        <g id="layerChina"></g>
+        <g id="layerZones"></g>
+        <g id="layerKarst"></g>
+        <g id="layerGrid"></g>
+        <g id="layerTerrain"></g>
+        <g id="layerRivers"></g>
+        <g id="layerAdmin"></g>
+        <g id="layerBorder"></g>
+        <g id="layerBaseRoads"></g>
+        <g id="layerRoutes"></g>
+        <g id="layerTrees3D"></g>
+        <g id="layerMountains3D"></g>
+        <g id="layerTowns3D"></g>
+        <g id="layerPasses"></g>
+        <g id="layerMicroPois"></g>
+        <g id="layer3D"></g>
+        <g id="layerTowns"></g>
+        <g id="layerShields"></g>
+        <g id="layerPills"></g>
+        <g id="layerMeasure"></g>
+        <g id="layerOptional"></g>
+        <g id="layerVisited"></g>
+        <g id="layerHazards"></g>
+        <g id="layerGps"></g>
+        <g id="layerSim"></g>
+      </g>
+    </svg>
+    <!-- Time-of-day atmospheric lighting overlay -->
+    <div id="mapLightingOverlay" class="fixed inset-0 z-[5] pointer-events-none transition-all duration-500" style="background:transparent"></div>
+
+    <!-- Subtle Cartographic Compass Rose -->
+    <div class="hidden xl:flex fixed bottom-5 right-[462px] z-10 pointer-events-none opacity-65">
+      <svg class="w-11 h-11 text-sub" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" opacity="0.5"/>
+        <polygon points="32,8 36,30 32,26 28,30" fill="#ef4444"/>
+        <polygon points="32,56 36,34 32,38 28,34" fill="currentColor" opacity="0.55"/>
+        <polygon points="8,32 30,28 26,32 30,36" fill="currentColor" opacity="0.45"/>
+        <polygon points="56,32 34,28 38,32 34,36" fill="currentColor" opacity="0.45"/>
+        <text x="32" y="6" text-anchor="middle" fill="currentColor" font-size="8" font-weight="800" font-family="JetBrains Mono,monospace">N</text>
+      </svg>
+    </div>
+
+    <!-- Floating Hover Tooltip -->
+    <div id="mapHoverTip" class="fixed z-30 pointer-events-none hidden glass-panel rounded-xl px-3 py-2 max-w-[245px]">
+      <div id="tipTitle" class="text-[11px] font-bold text-main leading-snug"></div>
+      <div id="tipMeta" class="tabular text-[10px] text-sub mt-0.5"></div>
+    </div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 z-20 bg-black/45 backdrop-blur-[2px] hidden md:hidden"></div>
+
+    <!-- Mobile Bottom Quick Controls -->
+    <div class="fixed bottom-4 safe-bottom left-3 right-3 z-20 flex items-center justify-between gap-2 md:hidden pointer-events-none">
+      <button id="mobileSidebarToggle" type="button" onclick="toggleSidebar()" class="glass-panel rounded-2xl px-3.5 py-2.5 text-xs font-bold text-main flex items-center gap-2 pointer-events-auto active:scale-95 transition">
+        <svg class="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Lịch trình</span>
+      </button>
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <button type="button" onclick="toggleGpsTracking()" id="mobBtnGps" class="glass-panel rounded-2xl px-2.5 py-2.5 text-xs font-bold text-sub active:scale-95 transition">GPS</button>
+        <button type="button" onclick="toggleMapLayer('landmarks3d')" id="mobBtn3D" class="glass-panel rounded-2xl px-2.5 py-2.5 text-xs font-bold text-blue-500 active:scale-95 transition">3D</button>
+        <button type="button" onclick="toggleMobileTools()" id="mobBtnTools" class="glass-panel rounded-2xl px-2.5 py-2.5 text-xs font-bold text-main active:scale-95 transition" title="Công cụ bản đồ">Công cụ</button>
+        <button type="button" onclick="toggleSimulation()" class="glass-panel rounded-2xl px-2.5 py-2.5 text-xs font-bold text-main flex items-center gap-1 active:scale-95 transition">
+          <svg id="mobSimIcon" class="w-3.5 h-3.5 text-blue-500" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span id="mobSimLabel">Chạy</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tools Popover (gives <640px phones full access to Đo chặng, Tua giờ, Cảnh báo & Layers) -->
+    <div id="mobileToolsPopover" class="music-popover hidden-pop fixed bottom-16 right-3 z-30 w-[230px] glass-panel rounded-2xl p-3 space-y-2.5 sm:hidden">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold text-main">Công cụ & Lớp bản đồ</span>
+        <button type="button" onclick="toggleMobileTools(false)" class="p-1 rounded-lg surface-soft text-dim">×</button>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+        <button id="mobToolMeasure" type="button" onclick="toggleMobileTools(false); toggleMeasurePanel()" class="py-1.5 px-2 rounded-xl surface-soft font-semibold text-main text-center">Đo chặng</button>
+        <button id="mobToolScrub" type="button" onclick="toggleMobileTools(false); toggleTimeScrubber()" class="py-1.5 px-2 rounded-xl surface-soft font-semibold text-main text-center">Tua giờ</button>
+        <button id="mobLyrHazards" type="button" onclick="toggleMapLayer('hazards')" class="py-1.5 px-2 rounded-xl surface-soft font-semibold text-dim text-center">Cảnh báo</button>
+        <button id="mobLyrTerrain" type="button" onclick="toggleMapLayer('terrain')" class="py-1.5 px-2 rounded-xl bg-blue-500/15 text-blue-500 border border-blue-500/30 font-semibold text-center">Địa hình</button>
+        <button id="mobLyrPasses" type="button" onclick="toggleMapLayer('passes')" class="py-1.5 px-2 rounded-xl bg-blue-500/15 text-blue-500 border border-blue-500/30 font-semibold text-center">Đèo dốc</button>
+        <button id="mobLyrPois" type="button" onclick="toggleMapLayer('pois')" class="py-1.5 px-2 rounded-xl bg-blue-500/15 text-blue-500 border border-blue-500/30 font-semibold text-center">Tiện ích</button>
+      </div>
+    </div>
+
+    <!-- Desktop Sidebar Reopen Button -->
+    <button id="desktopSidebarToggle" type="button" onclick="toggleSidebar(true)" class="hidden md:flex fixed top-20 left-3 z-20 glass-panel rounded-xl px-3 py-2 text-xs font-semibold text-main items-center gap-1.5 hover:border-blue-500/40 transition">
+      <svg class="w-3.5 h-3.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Lịch trình</span>
+    </button>
+
+    <!-- LEFT FLOATING ITINERARY SIDEBAR -->
+    <aside id="itinerarySidebar" class="fixed top-16 sm:top-20 bottom-3 sm:bottom-4 left-2 sm:left-3 z-30 w-[calc(100vw-16px)] max-w-[350px] md:w-[335px] glass-panel rounded-2xl flex flex-col transition-transform duration-300">
+      <div class="p-3 border-b border-theme space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span class="text-xs font-bold text-main">Lịch trình 3N2Đ</span>
+            <span class="text-[10px] text-dim tabular">6N · 3 xe</span>
+          </div>
+          <button type="button" onclick="toggleSidebar(false)" class="p-1.5 rounded-lg text-dim hover:text-main surface-soft surface-soft-hover" title="Thu gọn">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1 surface-soft p-1 rounded-xl">
+          <button id="dayBtn_all" type="button" onclick="setDay('all')" class="py-1.5 rounded-lg text-[10px] font-semibold transition pill-active">Tất cả</button>
+          <button id="dayBtn_thu5" type="button" onclick="setDay('thu5')" class="py-1.5 rounded-lg text-[10px] font-semibold transition pill-idle">Thứ 5</button>
+          <button id="dayBtn_thu6" type="button" onclick="setDay('thu6')" class="py-1.5 rounded-lg text-[10px] font-semibold transition pill-idle">Thứ 6</button>
+          <button id="dayBtn_thu7" type="button" onclick="setDay('thu7')" class="py-1.5 rounded-lg text-[10px] font-semibold transition pill-idle">Thứ 7</button>
+          <button id="dayBtn_chunhat" type="button" onclick="setDay('chunhat')" class="py-1.5 rounded-lg text-[10px] font-semibold transition pill-idle">CN</button>
+        </div>
+
+        <!-- Quick Stop Search + Collapsible Tools Toggle -->
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex-1">
+            <svg class="w-3.5 h-3.5 text-dim absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" placeholder="Tìm nhanh địa điểm..." oninput="setSidebarSearch(this.value)" class="w-full surface-input rounded-xl pl-8 pr-2.5 py-1.5 text-[11px] focus:outline-none" />
+          </div>
+          <button type="button" onclick="toggleSidebarTools()" class="px-2.5 py-1.5 rounded-xl surface-soft surface-soft-hover text-[10px] font-semibold text-sub flex items-center gap-1 shrink-0" title="Ẩn/hiện tùy chọn cung về & trễ giờ">
+            <span>Tùy chọn</span>
+            <svg id="sidebarToolsChevron" class="w-3 h-3 transition-transform" style="transform:rotate(180deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <div id="sidebarToolsBody" class="collapsible-body space-y-2.5">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="text-sub font-semibold">3 Cung đường về (Chủ nhật)</span>
+            <label class="flex items-center gap-1.5 text-dim cursor-pointer select-none">
+              <input id="chkCompareReturn" type="checkbox" checked onchange="toggleCompareReturn(this.checked)" class="rounded border-theme bg-transparent" />
+              <span>Hiện cả 3</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="retBtnOpt1" type="button" onclick="selectReturnOpt('opt1')" class="px-2 py-1.5 rounded-xl border text-left transition border-emerald-500/50 bg-emerald-500/10">
+              <div class="flex items-center gap-1 text-[10px] font-bold text-emerald-500"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Opt 1</div>
+              <div class="tabular text-[10px] text-main font-semibold mt-0.5">145km · 4h30</div>
+              <div class="text-[9px] text-dim truncate">QL4C Nhanh</div>
+            </button>
+            <button id="retBtnOpt2" type="button" onclick="selectReturnOpt('opt2')" class="px-2 py-1.5 rounded-xl border text-left transition border-theme surface-soft hover:border-amber-500/40">
+              <div class="flex items-center gap-1 text-[10px] font-bold text-amber-500"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Opt 2</div>
+              <div class="tabular text-[10px] text-sub mt-0.5">175km · 6h00</div>
+              <div class="text-[9px] text-dim truncate">Du Già ĐT176</div>
+            </button>
+            <button id="retBtnOpt3" type="button" onclick="selectReturnOpt('opt3')" class="px-2 py-1.5 rounded-xl border text-left transition border-theme surface-soft hover:border-purple-500/40">
+              <div class="flex items-center gap-1 text-[10px] font-bold text-purple-500"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>Opt 3</div>
+              <div class="tabular text-[10px] text-sub mt-0.5">195km · 6h00</div>
+              <div class="text-[9px] text-dim truncate">Cao Bằng QL34</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-xl surface-soft space-y-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-sub font-medium">Giả lập trễ giờ</span>
+            <span id="delayValueBadge" class="tabular font-bold text-blue-500">+0 phút</span>
+          </div>
+          <input id="delaySlider" type="range" min="0" max="180" step="15" value="0" oninput="setDelay(Number(this.value))" class="w-full h-1.5 rounded-lg cursor-pointer" />
+          <div id="delayAlertBox" class="hidden text-[10px] text-red-500 bg-red-500/10 border border-red-500/25 rounded-lg px-2 py-1.5 flex items-center justify-between gap-2">
+            <span id="delayAlertText">Cảnh báo chạy tối sau 17:15!</span>
+            <button type="button" onclick="applySmartSkip()" class="px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/35 text-red-500 font-bold shrink-0">Bỏ điểm phụ</button>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-dim">
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkShowOptional" type="checkbox" checked onchange="toggleShowOptional(this.checked)" class="rounded border-theme bg-transparent" />
+              <span>Hiện điểm không ghé</span>
+            </label>
+            <button id="btnResetSkips" type="button" onclick="resetSkips()" class="hidden text-sky-400 hover:underline font-semibold">Khôi phục</button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div id="dayStatsStrip" class="px-3 py-2 border-b border-theme flex items-center justify-between text-[11px] surface-soft">
+        <span class="text-sub">Điểm: <strong id="statStops" class="tabular text-main">0</strong></span>
+        <span class="text-sub">Quãng: <strong id="statKm" class="tabular text-main">0 km</strong></span>
+        <span class="text-sub">Chạy: <strong id="statTime" class="tabular text-main">0h</strong></span>
+      </div>
+      <!-- Trip Check-in Progress Strip -->
+      <div class="px-3 py-1.5 border-b border-theme space-y-1">
+        <div class="flex items-center justify-between text-[10px]">
+          <span class="text-sub font-medium">Tiến độ check-in: <strong id="tripProgressText" class="tabular text-emerald-400">0/26 (0%)</strong></span>
+          <button id="btnResetCheckins" type="button" onclick="resetCheckIns()" class="hidden text-[10px] text-dim hover:text-main underline">Đặt lại</button>
+        </div>
+        <div class="w-full h-1 rounded-full surface-soft overflow-hidden">
+          <div id="tripProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div id="stopsList" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
+    </aside>
+
+    <!-- RIGHT FLOATING MAP CONTROLS -->
+    <div class="fixed top-16 sm:top-20 right-2.5 sm:right-3 z-20 flex flex-col gap-1.5 max-h-[calc(100dvh-160px)] md:max-h-[calc(100dvh-235px)] overflow-y-auto custom-scroll pr-0.5">
+      <div class="glass-panel rounded-xl p-1 flex flex-col gap-1 items-center">
+        <button type="button" onclick="zoomMap(1.45)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg hover:bg-sky-500/15 flex items-center justify-center text-main transition" title="Phóng to (lên tới 22×)">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <span id="zoomLevelBadge" class="tabular text-[9px] font-bold text-sub select-none py-0.5">1.0×</span>
+        <button type="button" onclick="zoomMap(1 / 1.45)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg hover:bg-sky-500/15 flex items-center justify-center text-main transition" title="Thu nhỏ">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button type="button" onclick="resetCamera()" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg hover:bg-sky-500/15 flex items-center justify-center text-main transition" title="Khớp toàn bản đồ">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </button>
+      </div>
+      <!-- Map Style Switcher: Địa hình vs Vệ tinh Tối giản -->
+      <div class="glass-panel rounded-xl p-1 flex flex-col gap-1 text-[10px]">
+        <button id="styleBtnRelief" type="button" onclick="setMapStyle('relief')" class="px-2 py-1 rounded-lg font-bold text-left transition bg-sky-500/20 text-sky-400 border border-sky-400/35" title="Bản đồ Địa hình nổi 3D">Địa hình</button>
+        <button id="styleBtnSat" type="button" onclick="setMapStyle('satellite')" class="px-2 py-1 rounded-lg font-bold text-left transition surface-soft text-dim hover:text-main" title="Bản đồ Vệ tinh tối giản">Vệ tinh</button>
+      </div>
+      <button id="btnSimulate" type="button" onclick="toggleSimulation()" class="hidden md:flex glass-panel rounded-xl px-2.5 py-2 text-[11px] font-semibold text-main hover:border-blue-500/40 items-center justify-center gap-1.5" title="Mô phỏng chạy xe">
+        <svg id="simIcon" class="w-3.5 h-3.5 text-blue-500" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span id="simLabel">Chạy thử</span>
+      </button>
+      <div class="hidden sm:flex glass-panel rounded-xl p-1.5 flex-col gap-1 text-[10px]">
+        <button id="lyrBtn3d" type="button" onclick="toggleMapLayer('landmarks3d')" class="px-2 py-1 rounded-lg font-semibold text-left transition bg-blue-500/15 text-blue-500 border border-blue-500/30" title="Mô hình Isometric 3D địa danh">3D</button>
+        <button id="lyrBtnTerrain" type="button" onclick="toggleMapLayer('terrain')" class="px-2 py-1 rounded-lg font-semibold text-left transition bg-blue-500/15 text-blue-500 border border-blue-500/30" title="Địa hình & Khu vực">Địa hình</button>
+        <button id="lyrBtnPasses" type="button" onclick="toggleMapLayer('passes')" class="px-2 py-1 rounded-lg font-semibold text-left transition bg-blue-500/15 text-blue-500 border border-blue-500/30" title="Đèo dốc & Khúc cua">Đèo dốc</button>
+        <button id="lyrBtnPois" type="button" onclick="toggleMapLayer('pois')" class="px-2 py-1 rounded-lg font-semibold text-left transition bg-blue-500/15 text-blue-500 border border-blue-500/30" title="Trạm xăng, điểm ngắm cảnh, cửa khẩu">Tiện ích</button>
+        <button id="lyrBtnHazards" type="button" onclick="toggleMapLayer('hazards')" class="px-2 py-1 rounded-lg font-semibold text-left transition surface-soft text-dim hover:text-main" title="Cảnh báo cua tay áo, sương mù & chốt đổ xăng">Cảnh báo</button>
+      </div>
+      <!-- Journey Tools Dock: GPS, Đo chặng, Tua giờ -->
+      <div class="hidden sm:flex glass-panel rounded-xl p-1.5 flex-col gap-1 text-[10px]">
+        <button id="btnGpsTool" type="button" onclick="toggleGpsTracking()" class="px-2 py-1 rounded-lg font-semibold text-left transition surface-soft text-dim hover:text-main" title="Định vị GPS thực tế trên bản đồ">GPS</button>
+        <button id="btnMeasureTool" type="button" onclick="toggleMeasurePanel()" class="px-2 py-1 rounded-lg font-semibold text-left transition surface-soft text-dim hover:text-main" title="Đo khoảng cách & độ cao giữa 2 điểm">Đo chặng</button>
+        <button id="btnScrubTool" type="button" onclick="toggleTimeScrubber()" class="px-2 py-1 rounded-lg font-semibold text-left transition surface-soft text-dim hover:text-main" title="Tua nhanh hành trình theo mốc giờ (06:00–18:30)">Tua giờ</button>
+      </div>
+    </div>
+
+    <!-- FLOATING LIVE GPS STATUS PILL -->
+    <div id="gpsStatusPill" class="hidden fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-24px)] glass-panel rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px]">
+      <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0"></span>
+      <span id="gpsStatusText" class="font-semibold text-main truncate">Đang định vị...</span>
+      <button type="button" onclick="panToGps()" class="text-[10px] font-bold text-sky-400 hover:underline pl-1">Về vị trí</button>
+      <button type="button" onclick="stopGpsTracking()" class="text-dim hover:text-main pl-0.5" title="Tắt GPS">×</button>
+    </div>
+
+    <!-- FLOATING SEGMENT MEASURER POPOVER (A -> B) -->
+    <div id="measurePanel" class="music-popover hidden-pop fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-[102px] z-30 w-[calc(100vw-24px)] max-w-[320px] glass-panel rounded-2xl p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-main">Đo nhanh giữa 2 điểm</span>
+        <button type="button" onclick="toggleMeasurePanel(false)" class="p-1 rounded-lg surface-soft text-dim hover:text-main">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold flex items-center justify-center shrink-0">A</span>
+          <select id="measureSelA" onchange="onMeasureSelectChange()" class="flex-1 surface-input rounded-xl px-2.5 py-1.5 text-[11px] min-w-0"></select>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold flex items-center justify-center shrink-0">B</span>
+          <select id="measureSelB" onchange="onMeasureSelectChange()" class="flex-1 surface-input rounded-xl px-2.5 py-1.5 text-[11px] min-w-0"></select>
+          <button type="button" onclick="swapMeasurePoints()" class="p-1.5 rounded-lg surface-soft surface-soft-hover text-sub shrink-0" title="Đảo chiều A ↔ B">⇅</button>
+        </div>
+      </div>
+      <div id="measureResultBox" class="pt-1 space-y-1.5"></div>
+    </div>
+
+    <!-- FLOATING TIME SCRUBBER BAR (06:00 -> 18:30) -->
+    <div id="timeScrubberBar" class="music-popover hidden-pop fixed bottom-16 md:bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-24px)] max-w-[440px] glass-panel rounded-2xl p-3 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1 surface-soft p-0.5 rounded-lg">
+          <button id="scrubDay_thu6" type="button" onclick="setScrubDay('thu6')" class="px-2 py-0.5 rounded-md text-[10px] font-bold pill-active">Thứ 6</button>
+          <button id="scrubDay_thu7" type="button" onclick="setScrubDay('thu7')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-idle">Thứ 7</button>
+          <button id="scrubDay_chunhat" type="button" onclick="setScrubDay('chunhat')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-idle">CN</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="timeScrubPhase" class="text-[10px] text-sub font-medium hidden sm:inline">Ban ngày</span>
+          <span id="timeScrubClock" class="tabular text-xs font-extrabold text-sky-400">09:00</span>
+          <button type="button" onclick="toggleTimeScrubber(false)" class="p-1 rounded-lg surface-soft text-dim hover:text-main" title="Đóng">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="toggleScrubPlay()" class="w-7 h-7 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 flex items-center justify-center shrink-0" title="Tự động chạy theo giờ">
+          <svg id="scrubPlayIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <input id="timeScrubSlider" type="range" min="360" max="1110" step="5" value="540" oninput="setScrubMinutes(this.value)" class="flex-1 cursor-pointer" />
+      </div>
+      <div class="flex items-center justify-between text-[10px] text-dim">
+        <span class="tabular">06:00</span>
+        <span id="timeScrubLocation" class="text-main font-semibold truncate px-2">TP. Hà Giang</span>
+        <span class="tabular text-amber-400">18:30</span>
+      </div>
+    </div>
+
+    <!-- BOTTOM ELEVATION PROFILE & SCALE BAR -->
+    <div class="fixed bottom-4 right-3 z-20 hidden md:flex flex-col items-end gap-2 pointer-events-none">
+      <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-3 text-[10px] text-sub pointer-events-auto">
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-blue-500 inline-block"></span>Lịch trình chính</div>
+        <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full border border-amber-500 border-dashed inline-block"></span>Không ghé / Tùy chọn</div>
+        <div class="flex items-center gap-1.5 border-l border-theme pl-2.5">
+          <div id="scaleBarLine" class="h-1.5 border-b border-l border-r border-current opacity-60 w-16"></div>
+          <span id="scaleBarText" class="tabular text-main font-semibold">15 km</span>
+        </div>
+      </div>
+      <div class="glass-panel rounded-2xl p-2.5 w-[380px] lg:w-[440px] pointer-events-auto">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-semibold text-sub uppercase tracking-wider">Độ cao (m)</span>
+          <span id="elevPeakLabel" class="tabular text-[10px] font-semibold text-emerald-500">Đỉnh 1,500m</span>
+        </div>
+        <svg id="elevSvg" class="w-full h-14 overflow-visible" viewBox="0 0 420 56"></svg>
+      </div>
+    </div>
+
+    <!-- RESPONSIVE STOP DETAIL DRAWER -->
+    <aside id="detailDrawer" class="fixed bottom-0 left-0 right-0 max-h-[82dvh] rounded-t-3xl md:rounded-2xl md:top-20 md:bottom-4 md:left-auto md:right-3 md:w-[375px] md:max-h-none z-40 glass-panel flex flex-col detail-drawer-closed transition-transform duration-300 overflow-hidden">
+      <div class="md:hidden w-full flex justify-center pt-2 pb-1 shrink-0" onclick="closeDrawer()">
+        <div class="w-10 h-1 rounded-full bg-current opacity-20"></div>
+      </div>
+      <div id="drawerContent" class="flex-1 overflow-y-auto custom-scroll"></div>
+    </aside>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PACKING CHECKLIST                                             -->
+  <!-- ===================================================================== -->
+  <section id="viewGear" class="hidden min-h-screen pt-20 pb-12 px-3.5 sm:px-6 max-w-6xl mx-auto space-y-5">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-main">Đồ mang theo</h2>
+        <p class="text-xs sm:text-sm text-sub mt-1">Gọn nhẹ cho 6 người · 3 xe máy.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="chkFilterAll" type="button" onclick="setChkFilter('all')" class="px-3.5 py-2 rounded-xl text-xs font-semibold pill-active">Tất cả</button>
+        <button id="chkFilterTodo" type="button" onclick="setChkFilter('todo')" class="px-3.5 py-2 rounded-xl text-xs font-semibold surface-soft pill-idle">Chưa chuẩn bị</button>
+      </div>
+    </div>
+
+    <div class="surface-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-sub font-medium">Tiến độ chuẩn bị của nhóm</span>
+        <span id="chkProgressText" class="tabular font-bold text-emerald-500">0 / 0 (0%)</span>
+      </div>
+      <div class="w-full h-2 rounded-full surface-soft overflow-hidden">
+        <div id="chkProgressBar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <form onsubmit="addCustomGear(event)" class="flex flex-col sm:flex-row gap-2 pt-1">
+        <input id="newGearName" type="text" placeholder="Thêm đồ cần mang (vd: Găng tay chống nước, sạc dự phòng...)" class="flex-1 surface-input rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-blue-500" />
+        <select id="newGearCat" class="surface-input rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-blue-500">
+          <option value="docs">Giấy tờ & Tiền</option>
+          <option value="moto">Đồ cho 3 xe máy</option>
+          <option value="warm">Quần áo giữ ấm</option>
+          <option value="med">Y tế & Cá nhân</option>
+          <option value="tech">Công nghệ & Ảnh</option>
+          <option value="group">Đồ chung cả nhóm</option>
+        </select>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition shrink-0">+ Thêm món</button>
+      </form>
+    </div>
+
+    <div id="chkBentoGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: EXPENSE SPLITTER MATRIX                                       -->
+  <!-- ===================================================================== -->
+  <section id="viewSplit" class="hidden min-h-screen pt-20 pb-14 px-3.5 sm:px-6 max-w-6xl mx-auto space-y-5">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-main">Chia tiền</h2>
+        <p class="text-xs sm:text-sm text-sub mt-1">Thêm tên và các khoản chi, bảng tự cân đối lượt chuyển khoản.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="exportSplitCsv()" class="px-3.5 py-2 rounded-xl surface-soft hover:border-blue-500/40 text-xs font-semibold text-main transition">Xuất CSV</button>
+        <button id="btnClearSplit" type="button" onclick="requestClearSplit()" class="px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-xs font-semibold text-red-500 transition">Xóa bảng</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-[11px] text-dim font-medium">Tổng chi</div>
+        <div id="kpiTotal" class="tabular text-xl sm:text-2xl font-bold text-main mt-1">0 ₫</div>
+      </div>
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-[11px] text-dim font-medium">Trung bình / người</div>
+        <div id="kpiAvg" class="tabular text-xl sm:text-2xl font-bold text-main mt-1">0 ₫</div>
+      </div>
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-[11px] text-dim font-medium">Thành viên</div>
+        <div id="kpiMembers" class="tabular text-xl sm:text-2xl font-bold text-sky-400 mt-1">0</div>
+      </div>
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-[11px] text-dim font-medium">Lượt chuyển khoản</div>
+        <div id="kpiTransfers" class="tabular text-xl sm:text-2xl font-bold text-emerald-400 mt-1">0</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 surface-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-main">1. Thêm thành viên</h3>
+          <span class="text-[11px] text-dim">Nhập tên từng người</span>
+        </div>
+        <form onsubmit="addMember(event)" class="flex gap-2">
+          <input id="memberNameInput" type="text" placeholder="Nhập tên thành viên..." class="flex-1 surface-input rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-blue-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition shrink-0">+ Thêm</button>
+        </form>
+        <div id="membersChipList" class="flex flex-wrap gap-2 min-h-[36px]"></div>
+      </div>
+
+      <div class="lg:col-span-7 surface-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-main">2. Thêm khoản chi (Hạng mục)</h3>
+          <span class="text-[11px] text-dim hidden sm:inline">VD: Xe giường nằm, Thuê xe, Homestay, Xăng...</span>
+        </div>
+        <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="expTitleInput" type="text" placeholder="Tên hạng mục..." class="sm:col-span-5 surface-input rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-blue-500" />
+          <input id="expAmountInput" type="number" min="0" step="1000" placeholder="Tổng tiền (VNĐ)..." class="sm:col-span-3 surface-input rounded-xl px-3 py-2.5 text-xs tabular focus:outline-none focus:border-blue-500" />
+          <select id="expPayerSelect" class="sm:col-span-2 surface-input rounded-xl px-2.5 py-2.5 text-xs focus:outline-none focus:border-blue-500">
+            <option value="">Ai trả?</option>
+          </select>
+          <button type="submit" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">+ Khoản</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="surface-card rounded-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-theme flex items-center justify-between gap-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-main">3. Ma trận chia tiền (Tích chọn người tham gia)</h3>
+        <span class="text-[11px] text-dim hidden sm:inline">Tự động chia đều theo số người tích chọn</span>
+      </div>
+      <div id="splitMatrixWrap" class="overflow-x-auto custom-scroll"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="surface-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-main">Tổng kết từng thành viên</h3>
+        <div id="memberSummaryList" class="space-y-2"></div>
+      </div>
+      <div class="surface-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-500">Đề xuất chuyển khoản tất toán</h3>
+        <div id="settlementTransfersList" class="space-y-2"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: CẨM NANG CHUYẾN ĐI (DANH BẠ · DỰ TOÁN · QUÁN NGON · AN TOÀN)  -->
+  <!-- ===================================================================== -->
+  <section id="viewGuide" class="hidden min-h-screen pt-20 pb-14 px-3.5 sm:px-6 max-w-6xl mx-auto space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-main">Sổ tay chuyến đi</h2>
+        <p class="text-xs sm:text-sm text-sub mt-1">Liên hệ nhanh, dự toán chi phí, quán ăn và lưu ý đi đèo.</p>
+      </div>
+    </div>
+
+    <!-- 1. CONTACTS & EMERGENCY HOTLINES -->
+    <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex items-center justify-between border-b border-theme pb-2.5">
+        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-main">Liên hệ & khẩn cấp</h3>
+        <span class="text-[11px] text-emerald-400 font-semibold">Lưu sẵn phòng mất mạng</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 rounded-xl surface-soft flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-main">Nhà xe Bằng Phấn</div>
+            <div class="text-[11px] text-dim truncate">VP An Phú 2 Mỹ Đình · 100 Trần Phú HG</div>
+            <div class="tabular text-sky-400 font-semibold mt-0.5">024 7100 2020 · 089 855 8000</div>
+          </div>
+          <a href="tel:02471002020" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[11px] font-bold text-emerald-400 shrink-0">Gọi</a>
+        </div>
+        <div class="p-3 rounded-xl surface-soft flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-main">Ali Hostel & Travel (Thuê xe)</div>
+            <div class="text-[11px] text-dim truncate">TP. Hà Giang · Nghỉ chờ + 3 xe máy</div>
+            <div class="tabular text-sky-400 font-semibold mt-0.5">0964 430 801 · 0787 652 333</div>
+          </div>
+          <a href="tel:0964430801" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[11px] font-bold text-emerald-400 shrink-0">Gọi</a>
+        </div>
+        <div class="p-3 rounded-xl surface-soft flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-main">KS Trường Anh 1 (Đồng Văn)</div>
+            <div class="text-[11px] text-dim truncate">Tổ 3 TT. Đồng Văn (đối diện Phố cổ)</div>
+            <div class="tabular text-sky-400 font-semibold mt-0.5">02193 859 859 · 0915 395 286</div>
+          </div>
+          <a href="tel:0915395286" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[11px] font-bold text-emerald-400 shrink-0">Gọi</a>
+        </div>
+        <div class="p-3 rounded-xl bg-red-500/[0.06] border border-red-500/25 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-red-400">Cứu hộ xe máy 24/7</div>
+            <div class="text-[11px] text-dim truncate">Ưu tiên gọi chủ xe Ali trước, dự phòng:</div>
+            <div class="tabular text-main font-semibold mt-0.5">1900 969 612 · 0902 117 116</div>
+          </div>
+          <a href="tel:1900969612" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-[11px] font-bold text-red-400 shrink-0">Gọi</a>
+        </div>
+        <div class="p-3 rounded-xl bg-red-500/[0.06] border border-red-500/25 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-red-400">Cấp cứu · Công an · Cứu hỏa</div>
+            <div class="text-[11px] text-dim truncate">Khẩn cấp toàn quốc (miễn cước)</div>
+            <div class="tabular text-main font-semibold mt-0.5">115 · 113 · 114</div>
+          </div>
+          <a href="tel:115" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-[11px] font-bold text-red-400 shrink-0">115</a>
+        </div>
+        <div class="p-3 rounded-xl surface-soft flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-main">Bệnh viện dọc cung đường</div>
+            <div class="text-[11px] text-dim">BVĐK Tỉnh Hà Giang · BVĐK Đồng Văn · BVĐK Mèo Vạc</div>
+            <div class="text-[10px] text-sky-400 mt-0.5">Đã ghim vị trí trên bản đồ (bật Tiện ích)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. BUDGET ESTIMATE (6 PEOPLE · 3 MOTORBIKES) -->
+    <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-theme pb-2.5">
+        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-main">Dự toán chi phí (6 người · 3 xe)</h3>
+        <span class="tabular text-xs font-extrabold text-emerald-400">Ước tính: ~2.350.000 – 2.850.000 ₫ / người</span>
+      </div>
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-theme surface-soft text-sub">
+              <th class="py-2.5 px-3 font-semibold">Hạng mục</th>
+              <th class="py-2.5 px-3 font-semibold">Đơn giá tham khảo (2026)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Ước tính / người</th>
+            </tr>
+          </thead>
+          <tbody class="guide-tbody">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-main">Xe giường nằm Bằng Phấn (khứ hồi)</td>
+              <td class="py-2.5 px-3 text-sub">250k (giường thường) – 350k (cabin đơn) / chiều</td>
+              <td class="py-2.5 px-3 text-right tabular font-semibold text-main">500.000 – 700.000 ₫</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-main">Thuê 3 xe máy (3 ngày) + Xăng (~360km)</td>
+              <td class="py-2.5 px-3 text-sub">Thuê ~200k/xe/ngày + Xăng ~180k/xe (chia 2 người/xe)</td>
+              <td class="py-2.5 px-3 text-right tabular font-semibold text-main">380.000 – 450.000 ₫</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-main">Lưu trú 2 đêm (Lô Lô Chải + KS Trường Anh 1)</td>
+              <td class="py-2.5 px-3 text-sub">Đêm T6 homestay + Đêm T7 2 phòng (3 người/phòng)</td>
+              <td class="py-2.5 px-3 text-right tabular font-semibold text-main">450.000 – 600.000 ₫</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-main">Vé tham quan (Cập nhật 2026)</td>
+              <td class="py-2.5 px-3 text-sub">Lũng Cú 40k + xe điện 30k · Dinh Vua Mèo 30k · Thuyền Nho Quế 150k · Nhà Pao 10k</td>
+              <td class="py-2.5 px-3 text-right tabular font-semibold text-main">250.000 – 260.000 ₫</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-main">Ăn uống 3 ngày + Cafe + Ăn vặt</td>
+              <td class="py-2.5 px-3 text-sub">5 bữa chính (~120k) + 3 bữa sáng (~40k) + Cafe/Thắng Dền (~150k)</td>
+              <td class="py-2.5 px-3 text-right tabular font-semibold text-main">770.000 – 840.000 ₫</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. FOOD & RESTAURANTS GUIDE + 4. MOTORBIKE SAFETY & FUEL -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Food Guide -->
+      <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400 border-b border-theme pb-2.5">Quán ăn dọc đường</h3>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl surface-soft">
+            <div class="font-bold text-main">TP. Hà Giang & Quản Bạ</div>
+            <p class="text-sub mt-1 leading-relaxed"><strong class="text-main">Phở Tráng Kìm</strong> (Quyết Tiến, 06:00–13:00, 30–50k) · <strong class="text-main">Cơm Nhà Sàn</strong> (Tổ 4 Trần Phú) · <strong class="text-main">Nhà hàng Cá Sông Lô</strong> (Tổ 6 Nguyễn Trãi) · <strong class="text-main">Ngói Đỏ</strong> (Tổ 1 Nguyễn Trãi).</p>
+          </div>
+          <div class="p-3 rounded-xl surface-soft">
+            <div class="font-bold text-main">TT. Yên Minh (Ăn trưa Thứ 6)</div>
+            <p class="text-sub mt-1 leading-relaxed"><strong class="text-main">Nhà hàng Phúc Cái</strong> (thịt gác bếp, khâu nhục, xôi lá gừng) · <strong class="text-main">Phong Vân Quán</strong> (lẩu, nướng đặc sản — nên gọi đặt bàn trước) · <strong class="text-main">Nhà hàng Ngọc Anh</strong> (rộng rãi, gà đồi, lợn mán).</p>
+          </div>
+          <div class="p-3 rounded-xl surface-soft">
+            <div class="font-bold text-main">Lô Lô Chải & TT. Đồng Văn (Tối T6 → Sáng CN)</div>
+            <p class="text-sub mt-1 leading-relaxed"><strong class="text-main">Cà phê Cực Bắc</strong> (Lô Lô Chải, 07:00–19:00) · <strong class="text-main">Nhà hàng Tiến Nhị</strong> (lẩu gà đen) · <strong class="text-main">Cơm Bà Tú Lan</strong> (125 Tổ 3) · <strong class="text-main">Bánh cuốn Bà Hà</strong> (31 Phố cổ, 06:00–10:00) · <strong class="text-main">Cháo ấu tẩu Mộc Miên</strong> · <strong class="text-main">Bò thảo dược T Rang</strong> · <strong class="text-main">Thắng Dền</strong> nóng phố cổ.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safety & Fuel Checkpoints -->
+      <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-400 border-b border-theme pb-2.5">Lưu ý chạy đèo & đổ xăng</h3>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-sky-500/[0.08] border border-sky-400/25">
+            <div class="font-bold text-sky-400">4 Mốc đổ đầy xăng bắt buộc cho 3 xe</div>
+            <p class="text-main mt-1 leading-relaxed"><strong>1. TP. Hà Giang</strong> (trước khi đi) → <strong>2. TT. Yên Minh</strong> (trước Dốc Thẩm Mã) → <strong>3. TT. Đồng Văn</strong> (trước khi đi Mã Pì Lèng & trước khi về CN) → <strong>4. TT. Mèo Vạc / Bảo Lâm</strong> (nếu về Opt 2 hoặc Opt 3).</p>
+          </div>
+          <ul class="space-y-2 text-sub list-none p-0 m-0">
+            <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">•</span><span><strong class="text-main">Kỹ thuật đổ đèo:</strong> Dùng phanh động cơ (về số 1 hoặc 2 khi xuống dốc dài), nhấp nhả phanh đều tay — tuyệt đối không rà phanh liên tục gây cháy/mất phanh.</span></li>
+            <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">•</span><span><strong class="text-main">Không chạy đèo trời tối:</strong> Mùa đông 17:15 đã tối và sương mù dày. Nếu trễ giờ, dùng thanh <em>Giả lập trễ giờ</em> trên tab Bản đồ để bỏ điểm phụ kịp về trước tối.</span></li>
+            <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">•</span><span><strong class="text-main">Đội hình 3 xe:</strong> Xe dẫn đoàn kinh nghiệm nhất đi đầu, giữ khoảng cách 15–20m, bấm còi trước cua tay áo khuất và luôn đợi đủ 3 xe ở các ngã ba lớn.</span></li>
+            <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">•</span><span><strong class="text-main">Tiền mặt & Maps Offline:</strong> Tải sẵn Google Maps Offline vùng Hà Giang – Cao Bằng và mang tiền mặt lẻ vì vùng biên giới sóng 4G hay yếu.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTO ALBUM & DETAIL VIEWER MODAL -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/92 backdrop-blur-md flex-col p-3 sm:p-5" onclick="closeLightbox()">
+    <div class="w-full max-w-6xl mx-auto flex-1 flex flex-col gap-3 min-h-0" onclick="event.stopPropagation()">
+      <!-- Top Album Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10 shrink-0">
+        <div class="min-w-0">
+          <h3 id="albumModalTitle" class="text-sm sm:text-base font-extrabold text-white truncate">Bộ ảnh địa điểm</h3>
+          <div id="albumModalSub" class="text-[11px] text-slate-400 tabular">0 ảnh</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-0.5 bg-white/10 p-0.5 rounded-xl">
+            <button id="albumModeGridBtn" type="button" onclick="setAlbumMode('grid')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">Lưới ảnh</button>
+            <button id="albumModeDetailBtn" type="button" onclick="setAlbumMode('detail')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-950 transition">Chi tiết</button>
+          </div>
+          <button type="button" onclick="closeLightbox()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">Đóng (Esc)</button>
+        </div>
+      </div>
+
+      <!-- Mode 1: Photo Set Grid View (Auto Center-Cropped) -->
+      <div id="albumGridView" class="hidden flex-1 overflow-y-auto custom-scroll grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 content-start pr-1"></div>
+
+      <!-- Mode 2: Full Detail Photo Viewer + Swipe + Zoom + Filmstrip -->
+      <div id="albumDetailView" class="flex-1 flex flex-col gap-3 min-h-0">
+        <div class="relative flex-1 flex items-center justify-center overflow-hidden rounded-2xl bg-black/40 border border-white/10 min-h-0" ontouchstart="onAlbumTouchStart(event)" ontouchend="onAlbumTouchEnd(event)">
+          <button type="button" onclick="stepLightbox(-1)" class="absolute left-2.5 sm:left-4 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black/85 border border-white/20 text-white text-lg flex items-center justify-center transition" title="Ảnh trước (←)">‹</button>
+          <img id="lightboxImg" src="" alt="" onclick="toggleAlbumZoom()" class="max-h-[65dvh] max-w-full w-auto object-contain cursor-zoom-in transition-transform duration-300 select-none" />
+          <button type="button" onclick="stepLightbox(1)" class="absolute right-2.5 sm:right-4 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black/85 border border-white/20 text-white text-lg flex items-center justify-center transition" title="Ảnh sau (→)">›</button>
+        </div>
+
+        <!-- Photo Metadata & Zoom Control -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="albumPhotoExt" class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/30 tabular text-[10px] font-bold text-sky-300 shrink-0">JPG</span>
+            <span id="lightboxCaption" class="font-medium text-white truncate"></span>
+            <span id="albumPhotoDims" class="hidden sm:inline tabular text-[11px] text-slate-400 shrink-0"></span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="albumZoomBtn" type="button" onclick="toggleAlbumZoom()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white transition">Phóng to 2×</button>
+            <button type="button" onclick="setAlbumMode('grid')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white transition">Xem lưới ảnh</button>
+          </div>
+        </div>
+
+        <!-- Bottom Filmstrip (Auto Center-Cropped Thumbnails) -->
+        <div id="albumFilmstrip" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto custom-scroll py-1 shrink-0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NON-INTRUSIVE TOAST -->
+  <div id="toastBox" class="fixed bottom-16 md:bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastMsg" class="glass-panel rounded-xl px-4 py-2 text-xs font-semibold text-main"></div>
+  </div>
+
+  <!-- MODULAR SCRIPTS -->
+  <script src="js/media-config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/journey.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+/* ==========================================================================
+   Hà Giang Loop for Dummy (3N2Đ trip) — Styles & Smooth Motion
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+  --bg-app: #080b0f;
+  --bg-map: #0f2533;
+  --bg-surface: #0f141b;
+  --bg-surface-2: rgba(255, 255, 255, 0.04);
+  --bg-surface-hover: rgba(255, 255, 255, 0.075);
+  --bg-panel: rgba(12, 17, 23, 0.86);
+  --bg-input: #090d13;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --text-primary: #f3f6f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #38bdf8;
+  --pill-active-bg: #f3f6f9;
+  --pill-active-text: #090d13;
+  --shadow-panel: 0 20px 50px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.045) inset;
+  --shadow-card: 0 6px 22px -10px rgba(0, 0, 0, 0.42);
+  --scroll-thumb: rgba(148, 163, 184, 0.24);
+  --ease-io: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.light {
+  color-scheme: light;
+  --bg-app: #eef2f5;
+  --bg-map: #dce6d5;
+  --bg-surface: #ffffff;
+  --bg-surface-2: rgba(15, 23, 42, 0.038);
+  --bg-surface-hover: rgba(15, 23, 42, 0.072);
+  --bg-panel: rgba(255, 255, 255, 0.88);
+  --bg-input: #f8fafc;
+  --border-subtle: rgba(15, 23, 42, 0.085);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #0284c7;
+  --pill-active-bg: #0f172a;
+  --pill-active-text: #ffffff;
+  --shadow-panel: 0 18px 44px -14px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(255, 255, 255, 0.92) inset;
+  --shadow-card: 0 6px 20px -10px rgba(15, 23, 42, 0.09);
+  --scroll-thumb: rgba(15, 23, 42, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.3s var(--ease-io), color 0.3s var(--ease-io);
+}
+
+button, a, input, select {
+  transition: background-color 0.22s var(--ease-io),
+              border-color 0.22s var(--ease-io),
+              color 0.22s var(--ease-io),
+              transform 0.22s var(--ease-io),
+              opacity 0.22s var(--ease-io),
+              box-shadow 0.22s var(--ease-io);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.tabular {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-panel);
+  transition: background-color 0.3s var(--ease-io), border-color 0.3s var(--ease-io), transform 0.36s var(--ease-io), opacity 0.28s var(--ease-io);
+}
+
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.25s var(--ease-io), border-color 0.25s var(--ease-io), transform 0.25s var(--ease-io);
+}
+
+.surface-soft {
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-soft-hover:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.surface-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+.surface-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+}
+
+.surface-input::placeholder {
+  color: var(--text-muted);
+}
+
+.text-main { color: var(--text-primary); }
+.text-sub { color: var(--text-secondary); }
+.text-dim { color: var(--text-muted); }
+.border-theme { border-color: var(--border-subtle); }
+
+.pill-active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.pill-idle {
+  color: var(--text-secondary);
+}
+
+.pill-idle:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface-hover);
+}
+
+.custom-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+}
+
+/* Smooth Tab View Entrance */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.view-enter {
+  animation: viewEnter 0.32s var(--ease-io) both;
+}
+
+/* Smooth Collapsible Panel */
+.collapsible-body {
+  max-height: 360px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.34s var(--ease-io), opacity 0.26s var(--ease-io), margin 0.3s var(--ease-io);
+}
+.collapsible-body.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0 !important;
+  pointer-events: none;
+}
+
+/* Itinerary Timeline Connector */
+.timeline-item {
+  position: relative;
+}
+.timeline-line {
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: -10px;
+  width: 1.5px;
+  background: var(--border-strong);
+}
+.timeline-item:last-child .timeline-line {
+  display: none;
+}
+
+/* Map Canvas */
+#mapSvg {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  background-color: var(--bg-map);
+  transition: background-color 0.3s var(--ease-io);
+}
+
+#mapSvg.grabbing {
+  cursor: grabbing;
+}
+
+.map-node { cursor: pointer; }
+.map-node:hover .node-ring {
+  filter: brightness(1.14) drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+}
+
+.map-pin-wrap {
+  transition: transform 0.24s var(--ease-io);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.map-node:hover .map-pin-wrap {
+  transform: scale(1.15) translateY(-2px);
+}
+
+.landmark-3d {
+  cursor: pointer;
+  transition: filter 0.24s var(--ease-io), opacity 0.24s var(--ease-io);
+}
+.landmark-3d:hover {
+  opacity: 1 !important;
+  filter: brightness(1.12) drop-shadow(0 5px 10px rgba(56, 189, 248, 0.35));
+}
+.landmark-3d-inner {
+  transition: transform 0.26s var(--ease-io);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.landmark-3d:hover .landmark-3d-inner {
+  transform: scale(1.12) translateY(-2px);
+}
+
+.route-pill-btn { cursor: pointer; }
+.route-pill-btn:hover rect { stroke-opacity: 1; }
+
+.town-3d, .tree-3d, .mtn-3d, .prop-3d {
+  pointer-events: none;
+}
+
+/* Animations */
+@keyframes dashFlow {
+  to { stroke-dashoffset: -56; }
+}
+.flow-active { animation: dashFlow 1.6s linear infinite; }
+
+@keyframes pulseRing {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+.marker-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseRing 1.8s var(--ease-smooth) infinite;
+}
+
+@keyframes flagWave {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-6deg) scaleX(0.92); }
+}
+.flag-wave {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: flagWave 2.1s ease-in-out infinite;
+}
+
+@keyframes cloudDrift {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(5px); }
+}
+.cloud-drift {
+  animation: cloudDrift 7s ease-in-out infinite;
+}
+
+@keyframes eqBar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar {
+  transform-origin: bottom center;
+  animation: eqBar 0.85s ease-in-out infinite;
+}
+.eq-bar:nth-child(2) { animation-delay: 0.18s; animation-duration: 0.7s; }
+.eq-bar:nth-child(3) { animation-delay: 0.35s; animation-duration: 1.0s; }
+.eq-paused .eq-bar {
+  animation: none;
+  transform: scaleY(0.32);
+}
+
+/* Custom Range Slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--border-strong);
+  border-radius: 999px;
+  height: 5px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-io);
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* Responsive Detail Drawer (ease-in-out) */
+#detailDrawer {
+  transition: transform 0.36s var(--ease-io), opacity 0.28s var(--ease-io);
+}
+.detail-drawer-closed {
+  transform: translateY(115%);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .detail-drawer-closed {
+    transform: translateX(120%);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Sidebar Smooth Slide */
+#itinerarySidebar {
+  transition: transform 0.36s var(--ease-io), opacity 0.28s var(--ease-io);
+}
+
+/* Music Popover */
+.music-popover {
+  transition: opacity 0.26s var(--ease-io), transform 0.28s var(--ease-io);
+}
+.music-popover.hidden-pop {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.97);
+}
+
+/* Safe-Area & Theme-Aware Table Dividers */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.guide-tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.guide-tbody tr:last-child {
+  border-bottom: none;
+}
+
+
+/* Auto Center-Crop for Uploaded Folder Photos (JPG, PNG, WebP) */
+.photo-crop-center {
+  object-fit: cover;
+  object-position: center center;
+}
+
+.album-img-zoomed {
+  transform: scale(1.85);
+  cursor: zoom-out !important;
+}
