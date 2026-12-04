@@ -382,3 +382,38 @@ input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.85);
   cursor: zoom-out !important;
 }
+
+/* ==========================================================================
+   Mobile & Zoom Performance Optimizations
+   ========================================================================== */
+#viewMap {
+  contain: layout style paint;
+}
+
+#mapSvg {
+  contain: layout style paint;
+}
+
+#worldLayer {
+  will-change: transform;
+}
+
+/* Pause continuous SVG animations while user is actively panning or pinch-zooming */
+#mapSvg.is-interacting .flow-active,
+#mapSvg.is-interacting .cloud-drift,
+#mapSvg.is-interacting .flag-wave,
+#mapSvg.is-interacting .marker-pulse {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 767px) {
+  .glass-panel {
+    backdrop-filter: blur(8px) saturate(125%);
+    -webkit-backdrop-filter: blur(8px) saturate(125%);
+  }
+  .map-pin-wrap,
+  .landmark-3d,
+  .landmark-3d-inner {
+    transition: none;
+  }
+}
