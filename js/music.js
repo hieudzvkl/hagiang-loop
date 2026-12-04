@@ -66,14 +66,45 @@ function initMusicPlayer() {
   });
 
   // Load ONLY owner-configured tracks from js/media-config.js
+  // Always pin "Đưa nhau đi trốn" at index 0, and shuffle all remaining tracks on each visit
+  const normalizeForMatch = (str) =>
+    String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/gi, 'd')
+      .toLowerCase();
+
   const localCfg = Array.isArray(window.LOCAL_MUSIC_FILES) ? window.LOCAL_MUSIC_FILES : [];
-  musicState.tracks = localCfg
+  const rawTracks = localCfg
     .filter((item) => item && typeof item.file === 'string' && item.file.trim())
-    .map((item, idx) => ({
-      id: `local_${idx}`,
+    .map((item) => ({
       title: item.title || cleanTrackTitle(item.file.split('/').pop()),
       url: item.file,
     }));
+
+  const pinnedTracks = [];
+  const otherTracks = [];
+  rawTracks.forEach((t) => {
+    const normTitle = normalizeForMatch(t.title);
+    const normFile = normalizeForMatch(decodeURIComponent(t.url || ''));
+    if (normTitle.includes('dua nhau di tron') || normFile.includes('dua nhau di tron')) {
+      pinnedTracks.push(t);
+    } else {
+      otherTracks.push(t);
+    }
+  });
+
+  // Fisher-Yates shuffle for all non-pinned tracks
+  for (let i = otherTracks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [otherTracks[i], otherTracks[j]] = [otherTracks[j], otherTracks[i]];
+  }
+
+  musicState.tracks = [...pinnedTracks, ...otherTracks].map((t, idx) => ({
+    id: `local_${idx}`,
+    title: t.title,
+    url: t.url,
+  }));
 
   if (musicState.tracks.length > 0) {
     musicState.currentIdx = 0;

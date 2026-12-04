@@ -155,6 +155,7 @@ function renderGpsLayer() {
   g.appendChild(svgEl('circle', { r: 9.5, fill: '#38bdf8', opacity: 0.28 }));
   g.appendChild(svgEl('circle', { r: 5.5, fill: '#0284c7', stroke: '#ffffff', 'stroke-width': 2.2 }));
   lyr.appendChild(g);
+  if (typeof refreshZoomKeepCache === 'function') refreshZoomKeepCache();
 }
 
 // ==========================================================================
@@ -359,6 +360,7 @@ function renderMeasureLayer(segStops) {
     );
     lyr.appendChild(g);
   });
+  if (typeof refreshZoomKeepCache === 'function') refreshZoomKeepCache();
 }
 
 // ==========================================================================
@@ -593,6 +595,7 @@ function renderScrubMarker() {
   ico.innerHTML = ICONS.moto;
   g.appendChild(ico);
   lyr.appendChild(g);
+  if (typeof refreshZoomKeepCache === 'function') refreshZoomKeepCache();
 }
 
 // ==========================================================================
@@ -669,4 +672,5 @@ function renderHazardsLayer() {
     });
     lyr.appendChild(g);
   });
+  if (typeof refreshZoomKeepCache === 'function') refreshZoomKeepCache();
 }

@@ -129,13 +129,18 @@ function ridgedFbm(x, y) {
   return sum;
 }
 
+function isMobileDevice() {
+  return window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+}
+
 function getReliefImage(scope, theme, style = 'relief') {
-  const key = `${scope}_${theme}_${style}`;
+  const mobile = isMobileDevice();
+  const key = `${scope}_${theme}_${style}_${mobile ? 'm' : 'd'}`;
   if (reliefCache[key]) return reliefCache[key];
 
-  // Offscreen high-res shaded relief canvas (covers padded viewport -140..1580, -100..1000)
-  const W = 960;
-  const H = 610;
+  // Offscreen shaded relief canvas (lighter on mobile for fast startup & lower GPU memory)
+  const W = mobile ? 600 : 960;
+  const H = mobile ? 382 : 610;
   const xMin = -140, xMax = 1580;
   const yMin = -100, yMax = 1000;
 
@@ -997,17 +1002,53 @@ function build3DLandmarkSvg(type, pal) {
 // ==========================================================================
 // STRICT CAMERA BOUNDS CLAMPING
 // ==========================================================================
-function getVisibleSvgRect() {
+let cachedVisRect = null;
+let cachedSvgMetrics = null;
+let zoomKeepCache = [];
+let lastAppliedScale = -1;
+let camRafPending = false;
+let lastZoomBadgeText = '';
+
+function invalidateSvgMetrics() {
+  cachedVisRect = null;
+  cachedSvgMetrics = null;
+}
+
+function refreshZoomKeepCache() {
+  const w = document.getElementById('worldLayer');
+  if (!w) {
+    zoomKeepCache = [];
+    return;
+  }
+  const nodes = w.querySelectorAll('.zoom-keep');
+  zoomKeepCache = new Array(nodes.length);
+  for (let i = 0; i < nodes.length; i++) {
+    const el = nodes[i];
+    zoomKeepCache[i] = { el, x: el.dataset.x, y: el.dataset.y };
+  }
+  lastAppliedScale = -1; // force sync on next applyCamera
+}
+
+function getSvgMetrics() {
+  if (cachedSvgMetrics) return cachedSvgMetrics;
   const svg = document.getElementById('mapSvg');
-  if (!svg) return { left: 0, right: SVG_W, top: 0, bottom: SVG_H };
+  if (!svg) return null;
   const rect = svg.getBoundingClientRect();
-  if (!rect.width || !rect.height) return { left: 0, right: SVG_W, top: 0, bottom: SVG_H };
+  if (!rect.width || !rect.height) return null;
   const fitScale = Math.max(rect.width / SVG_W, rect.height / SVG_H);
   const visW = rect.width / fitScale;
   const visH = rect.height / fitScale;
   const left = (SVG_W - visW) / 2;
   const top = (SVG_H - visH) / 2;
-  return { left, right: left + visW, top, bottom: top + visH };
+  cachedSvgMetrics = { rect, fitScale, visW, visH, left, top };
+  cachedVisRect = { left, right: left + visW, top, bottom: top + visH };
+  return cachedSvgMetrics;
+}
+
+function getVisibleSvgRect() {
+  if (cachedVisRect) return cachedVisRect;
+  const m = getSvgMetrics();
+  return m ? cachedVisRect : { left: 0, right: SVG_W, top: 0, bottom: SVG_H };
 }
 
 function clampCamera() {
@@ -1025,20 +1066,42 @@ function clampCamera() {
   state.cam.ty = minTy > maxTy ? (minTy + maxTy) / 2 : Math.max(minTy, Math.min(maxTy, state.cam.ty));
 }
 
-function applyCamera() {
+function applyCamera(forceZoomKeep = false) {
   clampCamera();
   const w = document.getElementById('worldLayer');
+  const scaleChanged = forceZoomKeep || Math.abs(state.cam.scale - lastAppliedScale) > 0.0005;
+
   if (w) {
     w.setAttribute('transform', `translate(${state.cam.tx.toFixed(2)}, ${state.cam.ty.toFixed(2)}) scale(${state.cam.scale.toFixed(4)})`);
-    const inv = 1 / Math.pow(state.cam.scale, 0.98);
-    const invStr = inv.toFixed(4);
-    w.querySelectorAll('.zoom-keep').forEach((el) => {
-      el.setAttribute('transform', `translate(${el.dataset.x}, ${el.dataset.y}) scale(${invStr})`);
-    });
+    if (scaleChanged) {
+      const inv = 1 / Math.pow(state.cam.scale, 0.98);
+      const invStr = inv.toFixed(4);
+      for (let i = 0; i < zoomKeepCache.length; i++) {
+        const item = zoomKeepCache[i];
+        item.el.setAttribute('transform', `translate(${item.x}, ${item.y}) scale(${invStr})`);
+      }
+      lastAppliedScale = state.cam.scale;
+    }
   }
-  const zb = document.getElementById('zoomLevelBadge');
-  if (zb) zb.textContent = `${state.cam.scale.toFixed(1)}×`;
-  updateScaleBar();
+
+  if (scaleChanged) {
+    const zbText = `${state.cam.scale.toFixed(1)}×`;
+    if (zbText !== lastZoomBadgeText) {
+      const zb = document.getElementById('zoomLevelBadge');
+      if (zb) zb.textContent = zbText;
+      lastZoomBadgeText = zbText;
+    }
+    updateScaleBar();
+  }
+}
+
+function scheduleApplyCamera() {
+  if (camRafPending) return;
+  camRafPending = true;
+  requestAnimationFrame(() => {
+    camRafPending = false;
+    applyCamera();
+  });
 }
 
 function updateScaleBar() {
@@ -1290,15 +1353,16 @@ function renderMap() {
       stroke: isLightTheme ? 'rgba(255,255,255,0.58)' : 'rgba(125,211,252,0.20)',
       'stroke-width': 2.4, 'vector-effect': 'non-scaling-stroke',
     }));
-    // Main sunken basin filled with multi-stop blue depth gradient + inner shadow filter
-    L.layerRivers.appendChild(svgEl('path', {
+    // Main sunken basin filled with multi-stop blue depth gradient (skip heavy SVG filter on mobile)
+    const lakeAttrs = {
       d: dLk,
       fill: lakeGradUrl,
       stroke: isLightTheme ? '#0284c7' : '#1b5e82',
       'stroke-width': 1.2,
-      filter: 'url(#sunkenWater)',
       'vector-effect': 'non-scaling-stroke',
-    }));
+    };
+    if (!isMobileDevice()) lakeAttrs.filter = 'url(#sunkenWater)';
+    L.layerRivers.appendChild(svgEl('path', lakeAttrs));
     const lp = project(lk.labelPos[0], lk.labelPos[1]);
     const lg = svgEl('g', { class: 'zoom-keep', 'data-x': lp.x.toFixed(1), 'data-y': lp.y.toFixed(1) });
     lg.appendChild(svgEl('text', {
@@ -1416,8 +1480,10 @@ function renderMap() {
       });
     }
 
-    // 7d. 3D Trees (fill open forest/valley spaces cleanly without colliding with mountains/towns/props)
-    FOREST_TREES_3D.forEach(([lat, lng, type, sc]) => {
+    // 7d. 3D Trees (thin out background trees on mobile to keep pinch-zoom 60fps)
+    const mobilePerf = isMobileDevice();
+    FOREST_TREES_3D.forEach(([lat, lng, type, sc], treeIdx) => {
+      if (mobilePerf && type !== 'blossom' && treeIdx % 2 === 1) return;
       const p = project(lat, lng);
       if (!canPlace(p.x, p.y, 11)) return;
       occupied.push({ x: p.x, y: p.y, r: 9.5 });
@@ -1555,9 +1621,10 @@ function renderMap() {
   }
 
   // 12. Towns, Communes & Cities Labels
+  const isMob = isMobileDevice();
   MAP_TOWNS.forEach((t) => {
     if (t.scope === 'overview' && state.scope !== 'overview') return;
-    if (t.tier === 4 && state.scope !== 'loop') return;
+    if (t.tier === 4 && (state.scope !== 'loop' || isMob)) return;
     const p = project(t.lat, t.lng);
     const r = t.tier === 1 ? 3.8 : t.tier === 2 ? 2.5 : t.tier === 3 ? 1.8 : 1.2;
     const g = svgEl('g', { class: 'zoom-keep', 'data-x': p.x.toFixed(1), 'data-y': p.y.toFixed(1) });
@@ -1678,7 +1745,9 @@ function renderMap() {
     const pStyle = PIN_STYLES[s.icon] || PIN_STYLES.pin;
     const pinColor = isSkipped ? '#3f3f46' : isChecked ? '#10b981' : pStyle.bg;
 
-    const g = svgEl('g', { class: 'map-node zoom-keep', 'data-x': p.x.toFixed(1), 'data-y': p.y.toFixed(1), filter: 'url(#softPinShadow)' });
+    const pinGAttrs = { class: 'map-node zoom-keep', 'data-x': p.x.toFixed(1), 'data-y': p.y.toFixed(1) };
+    if (!isMob) pinGAttrs.filter = 'url(#softPinShadow)';
+    const g = svgEl('g', pinGAttrs);
     g.addEventListener('click', (e) => { e.stopPropagation(); hideMapTip(); selectStop(s.id, true); });
     g.addEventListener('pointerenter', (e) => showMapTip(e, `${idx}. ${s.title}`, `${DAY_LABELS[s.day]} · ${shiftTime(s.time, effDelay(s))} · ★ ${s.rating.toFixed(1)} · ${s.elev}m`));
     g.addEventListener('pointermove', moveMapTip);
@@ -1725,7 +1794,8 @@ function renderMap() {
   if (typeof renderMeasureLayer === 'function') renderMeasureLayer();
   if (typeof renderGpsLayer === 'function') renderGpsLayer();
   if (typeof renderScrubMarker === 'function' && typeof journeyState !== 'undefined' && journeyState.scrubOpen) renderScrubMarker();
-  applyCamera();
+  refreshZoomKeepCache();
+  applyCamera(true);
   renderElevation();
 }
 
@@ -1854,24 +1924,23 @@ function initMapInteractions() {
   let origTy = 0;
   let lastPinchDist = null;
 
+  let wheelIdleTimer = null;
+
   const toSvgCoords = (clientX, clientY) => {
-    const rect = svg.getBoundingClientRect();
-    const fitScale = Math.max(rect.width / SVG_W, rect.height / SVG_H);
-    const visW = rect.width / fitScale;
-    const visH = rect.height / fitScale;
-    const left = (SVG_W - visW) / 2;
-    const top = (SVG_H - visH) / 2;
+    const m = getSvgMetrics();
+    if (!m) return { x: SVG_W / 2, y: SVG_H / 2 };
     return {
-      x: left + (clientX - rect.left) / fitScale,
-      y: top + (clientY - rect.top) / fitScale,
+      x: m.left + (clientX - m.rect.left) / m.fitScale,
+      y: m.top + (clientY - m.rect.top) / m.fitScale,
     };
   };
 
   svg.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.map-node') || e.target.closest('.route-pill-btn') || e.target.closest('.landmark-3d')) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    svg.setPointerCapture(e.pointerId);
+    try { svg.setPointerCapture(e.pointerId); } catch {}
     cancelCameraAnim();
+    svg.classList.add('is-interacting');
     if (pointers.size === 1) {
       dragging = true;
       svg.classList.add('grabbing');
@@ -1896,7 +1965,7 @@ function initMapInteractions() {
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
       if (lastPinchDist && dist > 10) {
         const mid = toSvgCoords((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
-        zoomAround(mid.x, mid.y, dist / lastPinchDist);
+        zoomAround(mid.x, mid.y, dist / lastPinchDist, false, true);
       }
       lastPinchDist = dist;
       return;
@@ -1905,15 +1974,27 @@ function initMapInteractions() {
     const pt = toSvgCoords(e.clientX, e.clientY);
     state.cam.tx = origTx + (pt.x - startX);
     state.cam.ty = origTy + (pt.y - startY);
-    applyCamera();
+    scheduleApplyCamera();
   });
 
   const endPointer = (e) => {
     pointers.delete(e.pointerId);
     if (pointers.size < 2) lastPinchDist = null;
+    if (pointers.size === 1) {
+      // Smoothly resume 1-finger pan after lifting 1 finger from pinch
+      const rem = Array.from(pointers.values())[0];
+      const pt = toSvgCoords(rem.x, rem.y);
+      dragging = true;
+      startX = pt.x;
+      startY = pt.y;
+      origTx = state.cam.tx;
+      origTy = state.cam.ty;
+    }
     if (pointers.size === 0) {
       dragging = false;
       svg.classList.remove('grabbing');
+      svg.classList.remove('is-interacting');
+      applyCamera();
     }
   };
   svg.addEventListener('pointerup', endPointer);
@@ -1921,9 +2002,12 @@ function initMapInteractions() {
 
   svg.addEventListener('wheel', (e) => {
     e.preventDefault();
+    svg.classList.add('is-interacting');
+    clearTimeout(wheelIdleTimer);
+    wheelIdleTimer = setTimeout(() => svg.classList.remove('is-interacting'), 140);
     const pt = toSvgCoords(e.clientX, e.clientY);
     const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
-    zoomAround(pt.x, pt.y, factor);
+    zoomAround(pt.x, pt.y, factor, false, true);
   }, { passive: false });
 
   svg.addEventListener('click', (e) => {
@@ -1933,6 +2017,7 @@ function initMapInteractions() {
   });
 
   window.addEventListener('resize', () => {
+    invalidateSvgMetrics();
     applyCamera();
   });
 }
@@ -1974,7 +2059,7 @@ function animateCameraTo(targetTx, targetTy, targetScale, durationMs = 420) {
   camAnimRaf = requestAnimationFrame(tick);
 }
 
-function zoomAround(cx, cy, factor, smooth = false) {
+function zoomAround(cx, cy, factor, smooth = false, useRaf = false) {
   cancelCameraAnim();
   const nextScale = Math.max(1.0, Math.min(22.0, state.cam.scale * factor));
   const ratio = nextScale / state.cam.scale;
@@ -1986,7 +2071,8 @@ function zoomAround(cx, cy, factor, smooth = false) {
     state.cam.tx = nextTx;
     state.cam.ty = nextTy;
     state.cam.scale = nextScale;
-    applyCamera();
+    if (useRaf) scheduleApplyCamera();
+    else applyCamera();
   }
 }
 
